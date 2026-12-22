@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lewit61 Speedtest — Midnight Foam Speedtest</title>
+
+    <!-- Favicon (relative path for GitHub Pages compatibility) -->
+    <link rel="icon" type="image/png" href="./assets/favicon.png">
+
+    <!-- Google Fonts: Rubik -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Custom Configuration for Midnight Foam Palette -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Rubik', 'sans-serif'],
+                    },
+                    colors: {
+                        mf: {
+                            bg: '#110D1B',
+                            primary: '#6EE7B7',
+                            secondary: '#7C3AED',
+                            surface: '#1A1429',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom ultra-fluid styling & Midnight Foam ambient atmosphere */
+        :root {
+            --mf-bg: #110D1B;
+            --mf-primary: #6EE7B7;
+            --mf-secondary: #7C3AED;
+            --mf-glass: rgba(26, 20, 41, 0.68);
+            --mf-border: rgba(110, 231, 183, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--mf-bg);
+            color: var(--mf-primary);
+            font-family: 'Rubik', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ambient glowing orbs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(110px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.28;
+            transition: transform 2.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.5s ease;
+        }
+
+        .orb-primary {
+            width: 44vw;
+            height: 44vw;
+            max-width: 560px;
+            max-height: 560px;
+            background: var(--mf-primary);
+            top: -140px;
+            left: -120px;
+            animation: floatSlow 14s ease-in-out infinite alternate;
+        }
+
+        .orb-secondary {
+            width: 48vw;
+            height: 48vw;
+            max-width: 620px;
+            max-height: 620px;
+            background: var(--mf-secondary);
+            bottom: -160px;
+            right: -120px;
+            animation: floatSlow 17s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatSlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(35px, 28px) scale(1.08); }
+        }
+
+        /* Glassmorphic surface */
+        .glass-card {
+            background: var(--mf-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--mf-border);
+            transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+
+        .glass-card.active-card {
+            border-color: rgba(110, 231, 183, 0.55);
+            box-shadow: 0 0 32px rgba(110, 231, 183, 0.14);
+            transform: translateY(-2px);
+        }
+
+        .glass-card.active-card-secondary {
+            border-color: rgba(124, 58, 237, 0.7);
+            box-shadow: 0 0 32px rgba(124, 58, 237, 0.22);
+            transform: translateY(-2px);
+        }
+
+        /* Primary CTA Button */
+        .btn-primary-mf {
+            background-color: var(--mf-primary);
+            color: var(--mf-bg);
+            box-shadow: 0 10px 30px rgba(110, 231, 183, 0.25);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .btn-primary-mf:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 14px 40px rgba(110, 231, 183, 0.42);
+        }
+
+        .btn-primary-mf:active:not(:disabled) {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn-primary-mf:disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
+        }
+
+        /* Secondary Badge */
+        .badge-secondary-mf {
+            background-color: var(--mf-secondary);
+            color: var(--mf-primary);
+        }
+
+        /* Smooth SVG gauge transitions */
+        .gauge-progress {
+            transition: stroke-dashoffset 0.12s linear, stroke 0.45s ease;
+        }
+
+        /* Pulse ring animation when testing */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.55; }
+            70% { transform: scale(1.08); opacity: 0; }
+            100% { transform: scale(1.08); opacity: 0; }
+        }
+
+        .pulse-active {
+            animation: pulseRing 1.9s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        /* Smooth status text transition */
+        .status-fade {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .status-fade.changing {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+
+        /* Smooth push/pull animations for completion transition */
+        .collapsible-section {
+            transition: max-height 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.45s ease,
+                        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                        margin 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            max-height: 520px;
+            opacity: 1;
+            overflow: hidden;
+            transform: translateY(0) scale(1);
+        }
+
+        .collapsible-section.collapsed-out {
+            max-height: 0 !important;
+            opacity: 0 !important;
+            transform: translateY(-28px) scale(0.95) !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            border-width: 0 !important;
+            pointer-events: none;
+        }
+
+        @keyframes pullUpIn {
+            0% {
+                opacity: 0;
+                transform: translateY(32px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .pull-up-enter {
+            animation: pullUpIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Dedicated smooth fade-out for the live throughput graph */
+        #sparklineSection.fade-out-chart {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.98);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #110D1B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(124, 58, 237, 0.45);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(110, 231, 183, 0.5);
+        }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between">
+
+    <!-- Ambient Background Orbs -->
+    <div class="ambient-orb orb-primary" id="orbPrimary"></div>
+    <div class="ambient-orb orb-secondary" id="orbSecondary"></div>
+
+    <!-- Header -->
+    <header class="relative z-10 w-full max-w-5xl 2xl:max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-2 flex flex-col items-center justify-center text-center gap-1.5">
+        <h1 class="text-2xl sm:text-3xl xl:text-4xl font-bold tracking-tight text-mf-primary leading-none">Lewit61 Speedtest</h1>
+        <div class="flex items-center gap-2 text-xs sm:text-sm xl:text-base text-mf-primary/70 font-medium">
+            <span class="w-2 h-2 rounded-full bg-mf-primary"></span>
+            <span>London UK • Edge</span>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="relative z-10 w-full max-w-5xl 2xl:max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-6 xl:py-10 flex-1 flex flex-col items-center justify-center gap-6 xl:gap-8">
+
+        <!-- Status Pill -->
+        <div class="glass-card rounded-full px-5 py-2.5 xl:px-7 xl:py-3 flex items-center gap-3 shadow-lg">
+            <i id="statusIcon" class="fa-solid fa-circle-check text-mf-primary text-sm xl:text-base"></i>
+            <span id="statusText" class="status-fade text-sm xl:text-base font-medium tracking-wide text-mf-primary">Ready to test your connection</span>
+        </div>
+
+        <!-- Central Hero Gauge (collapses upward on completion) -->
+        <div id="gaugeSection" class="collapsible-section relative flex items-center justify-center w-64 h-64 sm:w-80 sm:h-80 xl:w-96 xl:h-96 2xl:w-[26rem] 2xl:h-[26rem] select-none">
+            <!-- Animated ambient pulse ring (shown while active) -->
+            <div id="pulseRing" class="hidden absolute inset-2 rounded-full border-2 border-mf-primary/40 pulse-active pointer-events-none"></div>
+
+            <!-- Radial SVG Meter -->
+            <svg class="w-full h-full transform -rotate-90 drop-shadow-[0_0_24px_rgba(110,231,183,0.12)]" viewBox="0 0 240 240">
+                <defs>
+                    <linearGradient id="downloadGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#6EE7B7" />
+                        <stop offset="100%" stop-color="#34D399" />
+                    </linearGradient>
+                    <linearGradient id="uploadGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#7C3AED" />
+                        <stop offset="100%" stop-color="#6EE7B7" />
+                    </linearGradient>
+                </defs>
+
+                <!-- Background track -->
+                <circle
+                    cx="120" cy="120" r="102"
+                    fill="none"
+                    stroke="rgba(110, 231, 183, 0.1)"
+                    stroke-width="14"
+                    stroke-linecap="round"
+                />
+
+                <!-- Progress Arc -->
+                <circle
+                    id="gaugeProgress"
+                    class="gauge-progress"
+                    cx="120" cy="120" r="102"
+                    fill="none"
+                    stroke="url(#downloadGrad)"
+                    stroke-width="14"
+                    stroke-linecap="round"
+                    stroke-dasharray="640.88"
+                    stroke-dashoffset="640.88"
+                />
+            </svg>
+
+            <!-- Center Readout -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                <span id="gaugePhaseLabel" class="text-[11px] xl:text-xs uppercase tracking-[0.2em] text-mf-primary/60 font-semibold mb-1">
+                    STANDBY
+                </span>
+                <div id="gaugeValue" class="text-5xl sm:text-6xl xl:text-7xl font-bold tracking-tight text-mf-primary tabular-nums leading-none">
+                    0.0
+                </div>
+                <span id="gaugeUnit" class="text-sm xl:text-base font-medium text-mf-primary/70 mt-1.5 tracking-wide">
+                    Mbps
+                </span>
+            </div>
+        </div>
+
+        <!-- Metric Cards (Ping, Download, Upload) - move prominently into hero slot on completion -->
+        <div id="resultsGrid" class="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 xl:gap-6 order-3 transition-all duration-500">
+            <!-- Ping Card -->
+            <div id="cardPing" class="glass-card rounded-3xl p-5 xl:p-7 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 xl:w-11 xl:h-11 rounded-2xl bg-mf-secondary/30 flex items-center justify-center">
+                            <i class="fa-solid fa-bolt text-mf-primary text-sm xl:text-base"></i>
+                        </div>
+                        <span class="text-sm xl:text-base font-semibold uppercase tracking-wider text-mf-primary/80">Ping</span>
+                    </div>
+                    <span id="pingBadge" class="hidden badge-secondary-mf text-[10px] xl:text-xs font-bold uppercase px-2.5 py-1 rounded-full">Testing</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="pingValue" class="text-3xl sm:text-4xl xl:text-5xl font-bold text-mf-primary tabular-nums">--</span>
+                    <span class="text-sm xl:text-base font-medium text-mf-primary/60">ms</span>
+                </div>
+                <p id="pingSub" class="text-xs xl:text-sm text-mf-primary/50">Latency / Response time</p>
+            </div>
+
+            <!-- Download Card -->
+            <div id="cardDownload" class="glass-card rounded-3xl p-5 xl:p-7 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 xl:w-11 xl:h-11 rounded-2xl bg-mf-primary/15 flex items-center justify-center">
+                            <i class="fa-solid fa-arrow-down text-mf-primary text-sm xl:text-base"></i>
+                        </div>
+                        <span class="text-sm xl:text-base font-semibold uppercase tracking-wider text-mf-primary/80">Download</span>
+                    </div>
+                    <span id="downloadBadge" class="hidden badge-secondary-mf text-[10px] xl:text-xs font-bold uppercase px-2.5 py-1 rounded-full">Testing</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="downloadValue" class="text-3xl sm:text-4xl xl:text-5xl font-bold text-mf-primary tabular-nums">--</span>
+                    <span class="text-sm xl:text-base font-medium text-mf-primary/60">Mbps</span>
+                </div>
+                <p id="downloadSub" class="text-xs xl:text-sm text-mf-primary/50">Incoming bandwidth</p>
+            </div>
+
+            <!-- Upload Card -->
+            <div id="cardUpload" class="glass-card rounded-3xl p-5 xl:p-7 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 xl:w-11 xl:h-11 rounded-2xl bg-mf-secondary/40 flex items-center justify-center">
+                            <i class="fa-solid fa-arrow-up text-mf-primary text-sm xl:text-base"></i>
+                        </div>
+                        <span class="text-sm xl:text-base font-semibold uppercase tracking-wider text-mf-primary/80">Upload</span>
+                    </div>
+                    <span id="uploadBadge" class="hidden badge-secondary-mf text-[10px] xl:text-xs font-bold uppercase px-2.5 py-1 rounded-full">Testing</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="uploadValue" class="text-3xl sm:text-4xl xl:text-5xl font-bold text-mf-primary tabular-nums">--</span>
+                    <span class="text-sm xl:text-base font-medium text-mf-primary/60">Mbps</span>
+                </div>
+                <p id="uploadSub" class="text-xs xl:text-sm text-mf-primary/50">Outgoing bandwidth</p>
+            </div>
+        </div>
+
+        <!-- Quality Summary Banner (revealed after completion, sits directly above Test Again button) -->
+        <div id="summaryBanner" class="hidden w-full max-w-3xl glass-card rounded-3xl p-5 sm:p-6 xl:p-8 border border-mf-primary/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 order-4 transition-all duration-500">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 xl:w-14 xl:h-14 rounded-2xl badge-secondary-mf flex items-center justify-center shrink-0">
+                    <i id="qualityIcon" class="fa-solid fa-trophy text-xl xl:text-2xl"></i>
+                </div>
+                <div>
+                    <h3 id="qualityTitle" class="text-lg xl:text-xl font-bold text-mf-primary">Ultra-Fast Connection</h3>
+                    <p id="qualityDesc" class="text-sm xl:text-base text-mf-primary/70">Great for 4K streaming, low-latency gaming, and large uploads.</p>
+                </div>
+            </div>
+            <div class="badge-secondary-mf px-4 py-2 xl:px-6 xl:py-2.5 rounded-full text-xs xl:text-sm font-bold uppercase tracking-wider shrink-0" id="qualityTag">
+                Grade A+
+            </div>
+        </div>
+
+        <!-- Primary Action Button -->
+        <div id="actionSection" class="flex flex-col items-center gap-3 order-2">
+            <button id="startBtn" class="btn-primary-mf rounded-full px-10 py-4 xl:px-14 xl:py-5 text-base sm:text-lg xl:text-xl font-bold tracking-wider uppercase flex items-center gap-3 cursor-pointer">
+                <i id="btnIcon" class="fa-solid fa-play"></i>
+                <span id="btnText">Start Test</span>
+            </button>
+        </div>
+
+        <!-- Live Sparkline Chart (collapses upward on completion) -->
+        <div id="sparklineSection" class="collapsible-section w-full max-w-2xl xl:max-w-4xl glass-card rounded-3xl p-4 sm:p-5 xl:p-6 order-2">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2 text-xs xl:text-sm font-semibold uppercase tracking-widest text-mf-primary/70">
+                    <i class="fa-solid fa-wave-square text-mf-primary"></i>
+                    <span>Live Throughput Graph</span>
+                </div>
+                <span id="chartScaleLabel" class="text-xs xl:text-sm text-mf-primary/50 font-medium tabular-nums">Mbps</span>
+            </div>
+            <div class="w-full h-24 sm:h-28 xl:h-36 relative">
+                <canvas id="sparklineCanvas" class="w-full h-full block"></canvas>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 w-full max-w-5xl 2xl:max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-6 text-center text-xs sm:text-sm text-mf-primary/50">
+        <p>&copy; Lewit61</p>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        (() => {
+            // DOM References
+            const startBtn = document.getElementById('startBtn');
+            const btnIcon = document.getElementById('btnIcon');
+            const btnText = document.getElementById('btnText');
+            const statusText = document.getElementById('statusText');
+            const statusIcon = document.getElementById('statusIcon');
+            const pulseRing = document.getElementById('pulseRing');
+
+            const gaugeProgress = document.getElementById('gaugeProgress');
+            const gaugeValue = document.getElementById('gaugeValue');
+            const gaugeUnit = document.getElementById('gaugeUnit');
+            const gaugePhaseLabel = document.getElementById('gaugePhaseLabel');
+
+            const gaugeSection = document.getElementById('gaugeSection');
+            const sparklineSection = document.getElementById('sparklineSection');
+            const resultsGrid = document.getElementById('resultsGrid');
+            const actionSection = document.getElementById('actionSection');
+
+            const cardPing = document.getElementById('cardPing');
+            const cardDownload = document.getElementById('cardDownload');
+            const cardUpload = document.getElementById('cardUpload');
+
+            const pingBadge = document.getElementById('pingBadge');
+            const downloadBadge = document.getElementById('downloadBadge');
+            const uploadBadge = document.getElementById('uploadBadge');
+
+            const pingValue = document.getElementById('pingValue');
+            const downloadValue = document.getElementById('downloadValue');
+            const uploadValue = document.getElementById('uploadValue');
+
+            const summaryBanner = document.getElementById('summaryBanner');
+            const qualityTitle = document.getElementById('qualityTitle');
+            const qualityDesc = document.getElementById('qualityDesc');
+            const qualityTag = document.getElementById('qualityTag');
+
+            const sparklineCanvas = document.getElementById('sparklineCanvas');
+            const ctx = sparklineCanvas.getContext('2d');
+
+            // Gauge Constants (2 * pi * r where r = 102)
+            const CIRCUMFERENCE = 2 * Math.PI * 102;
+            const MAX_SPEED_MBPS = 500; // Visual ceiling for the radial gauge
+
+            // State
+            let isRunning = false;
+            let sparkPoints = [];
+            let activeLineColor = '#6EE7B7';
+
+            // Helpers
+            const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+            function formatMbps(val) {
+                return Number(val).toFixed(1);
+            }
+
+            function setStatus(text, iconClass = 'fa-solid fa-circle-notch fa-spin') {
+                statusText.classList.add('changing');
+                setTimeout(() => {
+                    statusText.textContent = text;
+                    statusIcon.className = `${iconClass} text-mf-primary text-sm`;
+                    statusText.classList.remove('changing');
+                }, 180);
+            }
+
+            function setGauge(value, maxVal, unit, phase, isUpload = false) {
+                const ratio = Math.min(Math.max(value / maxVal, 0), 1);
+                const offset = CIRCUMFERENCE * (1 - ratio);
+                gaugeProgress.style.strokeDashoffset = offset.toFixed(2);
+                gaugeProgress.setAttribute('stroke', isUpload ? 'url(#uploadGrad)' : 'url(#downloadGrad)');
+
+                gaugeValue.textContent = unit === 'ms' ? Math.round(value) : formatMbps(value);
+                gaugeUnit.textContent = unit;
+                gaugePhaseLabel.textContent = phase;
+            }
+
+            function resetCardsState() {
+                [cardPing, cardDownload, cardUpload].forEach(c => {
+                    c.classList.remove('active-card', 'active-card-secondary');
+                });
+                [pingBadge, downloadBadge, uploadBadge].forEach(b => b.classList.add('hidden'));
+            }
+
+            // Sparkline Canvas Resizing & Drawing
+            function resizeCanvas() {
+                const rect = sparklineCanvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                sparklineCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+                sparklineCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                drawSparkline();
+            }
+
+            function drawSparkline() {
+                const rect = sparklineCanvas.parentElement.getBoundingClientRect();
+                const w = rect.width;
+                const h = rect.height;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // Subtle horizontal gridlines
+                ctx.strokeStyle = 'rgba(110, 231, 183, 0.08)';
+                ctx.lineWidth = 1;
+                for (let i = 1; i <= 3; i++) {
+                    const y = (h / 4) * i;
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(w, y);
+                    ctx.stroke();
+                }
+
+                if (sparkPoints.length < 2) return;
+
+                const maxVal = Math.max(50, ...sparkPoints) * 1.15;
+                const step = w / (Math.max(sparkPoints.length - 1, 1));
+
+                // Area fill gradient
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                if (activeLineColor === '#7C3AED') {
+                    grad.addColorStop(0, 'rgba(124, 58, 237, 0.42)');
+                    grad.addColorStop(1, 'rgba(124, 58, 237, 0.02)');
+                } else {
+                    grad.addColorStop(0, 'rgba(110, 231, 183, 0.35)');
+                    grad.addColorStop(1, 'rgba(110, 231, 183, 0.02)');
+                }
+
+                ctx.beginPath();
+                sparkPoints.forEach((val, idx) => {
+                    const x = idx * step;
+                    const y = h - (val / maxVal) * (h - 8) - 4;
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+
+                // Stroke line
+                ctx.strokeStyle = activeLineColor;
+                ctx.lineWidth = 2.5;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // Close path for fill
+                ctx.lineTo((sparkPoints.length - 1) * step, h);
+                ctx.lineTo(0, h);
+                ctx.closePath();
+                ctx.fillStyle = grad;
+                ctx.fill();
+            }
+
+            // Individual Test Simulations
+            async function runPingTest() {
+                resetCardsState();
+                cardPing.classList.add('active-card');
+                pingBadge.classList.remove('hidden');
+                setStatus('Testing Ping...', 'fa-solid fa-bolt fa-beat-fade');
+                sparkPoints = [];
+                activeLineColor = '#6EE7B7';
+
+                const targetPing = 11 + Math.random() * 19; // Realistic 11 - 30 ms
+                const samples = [];
+                const steps = 25; // ~2.5s total duration
+
+                for (let i = 0; i < steps; i++) {
+                    const jitter = (Math.random() - 0.5) * 6;
+                    const current = Math.max(6, targetPing + jitter);
+                    samples.push(current);
+                    sparkPoints.push(current * 2.5);
+                    setGauge(current, 100, 'ms', 'PING TEST', false);
+                    pingValue.textContent = Math.round(current);
+                    drawSparkline();
+                    await sleep(100);
+                }
+
+                const avgPing = samples.reduce((a, b) => a + b, 0) / samples.length;
+                pingValue.textContent = Math.round(avgPing);
+                setGauge(avgPing, 100, 'ms', 'PING DONE', false);
+                pingBadge.classList.add('hidden');
+                return avgPing;
+            }
+
+            async function runSpeedPhase({ label, targetMbps, cardEl, badgeEl, valueEl, isUpload }) {
+                resetCardsState();
+                cardEl.classList.add(isUpload ? 'active-card-secondary' : 'active-card');
+                badgeEl.classList.remove('hidden');
+                setStatus(`Testing ${label}...`, isUpload ? 'fa-solid fa-arrow-up fa-bounce' : 'fa-solid fa-arrow-down fa-bounce');
+
+                sparkPoints = [];
+                activeLineColor = isUpload ? '#7C3AED' : '#6EE7B7';
+                const totalSteps = 100; // ~10s total duration at 100ms per tick
+                const samples = [];
+
+                for (let i = 1; i <= totalSteps; i++) {
+                    const progress = i / totalSteps;
+                    // Smooth ease-out curve for realistic speed ramping
+                    const ramp = 1 - Math.pow(1 - progress, 3.2);
+                    const jitter = (Math.random() - 0.45) * (targetMbps * 0.085);
+                    const current = Math.max(4, targetMbps * ramp + jitter * ramp);
+
+                    if (i > 12) samples.push(current);
+                    sparkPoints.push(current);
+
+                    setGauge(current, MAX_SPEED_MBPS, 'Mbps', `${label.toUpperCase()}`, isUpload);
+                    valueEl.textContent = formatMbps(current);
+                    drawSparkline();
+                    await sleep(100);
+                }
+
+                const avgSpeed = samples.reduce((a, b) => a + b, 0) / samples.length;
+                valueEl.textContent = formatMbps(avgSpeed);
+                setGauge(avgSpeed, MAX_SPEED_MBPS, 'Mbps', `${label.toUpperCase()} DONE`, isUpload);
+                badgeEl.classList.add('hidden');
+                return avgSpeed;
+            }
+
+            function evaluateConnection(ping, download, upload) {
+                summaryBanner.classList.remove('hidden');
+                if (download >= 200 && ping <= 25) {
+                    qualityTitle.textContent = 'Ultra-Fast Connection';
+                    qualityDesc.textContent = 'Ideal for 4K/8K streaming, competitive gaming, and rapid large file transfers.';
+                    qualityTag.textContent = 'Grade A+';
+                } else if (download >= 90) {
+                    qualityTitle.textContent = 'Very Good Connection';
+                    qualityDesc.textContent = 'Smooth HD/4K streaming, video calls, and multi-device browsing with zero lag.';
+                    qualityTag.textContent = 'Grade A';
+                } else {
+                    qualityTitle.textContent = 'Standard Connection';
+                    qualityDesc.textContent = 'Good for everyday browsing, music streaming, and standard HD video.';
+                    qualityTag.textContent = 'Grade B';
+                }
+            }
+
+            async function startSpeedTest() {
+                if (isRunning) return;
+                isRunning = true;
+
+                // Reset UI back to active gauge view
+                startBtn.disabled = true;
+                btnIcon.className = 'fa-solid fa-spinner fa-spin';
+                btnText.textContent = 'Testing...';
+                summaryBanner.classList.add('hidden');
+                summaryBanner.classList.remove('pull-up-enter');
+                gaugeSection.classList.remove('collapsed-out');
+                sparklineSection.classList.remove('collapsed-out', 'fade-out-chart');
+                resultsGrid.classList.remove('order-2', 'pull-up-enter');
+                resultsGrid.classList.add('order-3');
+                actionSection.classList.remove('order-5', 'pull-up-enter');
+                actionSection.classList.add('order-2');
+                pulseRing.classList.remove('hidden');
+                sparkPoints = [];
+                resizeCanvas();
+
+                pingValue.textContent = '--';
+                downloadValue.textContent = '--';
+                uploadValue.textContent = '--';
+
+                // 0. Initial preparing delay (~2.2 seconds)
+                resetCardsState();
+                setGauge(0, MAX_SPEED_MBPS, 'Mbps', 'PREPARING', false);
+                setStatus('Preparing', 'fa-solid fa-circle-notch fa-spin');
+                await sleep(2200);
+
+                // 1. Ping Test (~2.5 seconds)
+                const pingResult = await runPingTest();
+
+                // Deliberate pause before Download (~1.7 seconds)
+                resetCardsState();
+                setStatus('Preparing Download', 'fa-solid fa-hourglass-half fa-spin');
+                gaugePhaseLabel.textContent = 'PREPARING';
+                await sleep(1700);
+
+                // 2. Download Test (~10 seconds)
+                const targetDown = 140 + Math.random() * 240; // Realistic 140 - 380 Mbps
+                const downloadResult = await runSpeedPhase({
+                    label: 'Download',
+                    targetMbps: targetDown,
+                    cardEl: cardDownload,
+                    badgeEl: downloadBadge,
+                    valueEl: downloadValue,
+                    isUpload: false
+                });
+
+                // Deliberate pause before Upload (~1.8 seconds)
+                resetCardsState();
+                setStatus('Preparing Upload', 'fa-solid fa-hourglass-half fa-spin');
+                gaugePhaseLabel.textContent = 'PREPARING';
+                await sleep(1800);
+
+                // 3. Upload Test (~10 seconds)
+                const targetUp = targetDown * (0.35 + Math.random() * 0.35);
+                const uploadResult = await runSpeedPhase({
+                    label: 'Upload',
+                    targetMbps: targetUp,
+                    cardEl: cardUpload,
+                    badgeEl: uploadBadge,
+                    valueEl: uploadValue,
+                    isUpload: true
+                });
+
+                // Complete State: fade out throughput graph neatly first, then collapse upward & pull results up
+                resetCardsState();
+                pulseRing.classList.add('hidden');
+                sparklineSection.classList.add('fade-out-chart');
+                await sleep(420);
+
+                gaugeSection.classList.add('collapsed-out');
+                sparklineSection.classList.add('collapsed-out');
+
+                await sleep(320);
+
+                resultsGrid.classList.remove('order-3');
+                resultsGrid.classList.add('order-2', 'pull-up-enter');
+                summaryBanner.classList.remove('hidden');
+                summaryBanner.classList.add('pull-up-enter');
+                actionSection.classList.remove('order-2');
+                actionSection.classList.add('order-5', 'pull-up-enter');
+
+                setStatus('Test Complete!', 'fa-solid fa-circle-check');
+                setGauge(downloadResult, MAX_SPEED_MBPS, 'Mbps', 'COMPLETE', false);
+                evaluateConnection(pingResult, downloadResult, uploadResult);
+
+                startBtn.disabled = false;
+                btnIcon.className = 'fa-solid fa-rotate-right';
+                btnText.textContent = 'Test Again';
+                isRunning = false;
+            }
+
+            // Events
+            startBtn.addEventListener('click', startSpeedTest);
+
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('load', resizeCanvas);
+        })();
+    </script>
+</body>
+</html>
